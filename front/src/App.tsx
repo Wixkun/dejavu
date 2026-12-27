@@ -1,41 +1,46 @@
-import { useEffect, useState } from 'react'
-import type { Media } from './types/media';
+import { useState } from 'react'
+import './App.css'
+import type { Media } from './types/media'
 import MediaGrid from './components/MediaGrid/MediaGrid'
-import { getMedia } from './services/tmdb'
+import SearchBar from './components/SearchBar/SearchBar'
+import { searchMedia } from './services/tmdb'
 
 function App() {
-  const [medias, setMedias] = useState<Media[] | null>(null);
+  const [medias, setMedias] = useState<Media[]>([])
+  const [hasSearched, setHasSearched] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    async function loadMedia() {
-      try {
-        const results = await Promise.all([
-          getMedia(157336, 'movie'),
-          getMedia(27205, 'movie'),
-          getMedia(155, 'movie'),
-          getMedia(603, 'movie'),
-          getMedia(550, 'movie'),
-          getMedia(680, 'movie'),
-          getMedia(238, 'movie'),
-          getMedia(13, 'movie'),
-        ])
-        setMedias(results)
-      } catch (error) {
-        if (error instanceof Error) {
-          console.error(error.message);
-        }
-      }
+  async function handleSearch(query: string) {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const results = await searchMedia(query)
+      setMedias(results)
+      setHasSearched(true)
+    } catch (searchError) {
+      setError(
+        searchError instanceof Error
+          ? searchError.message
+          : 'Une erreur est survenue pendant la recherche.'
+      )
+    } finally {
+      setIsLoading(false)
     }
-
-    loadMedia();
-  }, [])
-
-  if (!medias) {
-    return <p>Chargement...</p>;
   }
 
   return (
-    <MediaGrid medias={medias} />
+    <main className="app">
+      <h1>Déjà Vu</h1>
+      <SearchBar isLoading={isLoading} onSearch={handleSearch} />
+
+      {error && <p className="app-message app-message-error">{error}</p>}
+      {!error && hasSearched && medias.length === 0 && (
+        <p className="app-message">Aucun résultat trouvé.</p>
+      )}
+      {medias.length > 0 && <MediaGrid medias={medias} />}
+    </main>
   )
 }
 

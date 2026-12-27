@@ -1,0 +1,11 @@
+.app {
+  width: 100%;
+}
+
+.app-message {
+  padding: 24px 16px;
+}
+
+.app-message-error {
+  color: #ef4444;
+}
