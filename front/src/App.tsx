@@ -1,47 +1,59 @@
-import { useState } from 'react'
-import './App.css'
-import type { Media } from './types/media'
-import MediaGrid from './components/MediaGrid/MediaGrid'
-import SearchBar from './components/SearchBar/SearchBar'
-import { searchMedia } from './services/tmdb'
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
+import { QueryClientProvider } from '@tanstack/react-query'
+import AppLayout from './components/layout/AppLayout'
+import { Skeleton } from './components/ui/States'
+import { queryClient } from './services/queries'
+import Home from './pages/Home'
+import { About, NotFound } from './pages/StaticPages'
+import { AccountPage, AdminPage, LoginPage, PrivateRoutes } from './pages/Account'
 
-function App() {
-  const [medias, setMedias] = useState<Media[]>([])
-  const [hasSearched, setHasSearched] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+const Search = lazy(() => import('./pages/Search'))
+const Universe = lazy(() => import('./pages/Universe'))
+const Discover = lazy(() => import('./pages/Discover'))
+const Catalog = lazy(() => import('./pages/Catalog'))
+const MediaDetails = lazy(() => import('./pages/MediaDetails'))
+const SeasonDetails = lazy(() => import('./pages/SeasonDetails'))
+const Library = lazy(() => import('./pages/Library'))
+const Statistics = lazy(() => import('./pages/Statistics'))
 
-  async function handleSearch(query: string) {
-    setIsLoading(true)
-    setError(null)
+const router = createBrowserRouter([{
+  element: <AppLayout />,
+  children: [{
+    element: <Suspense fallback={<Skeleton variant="detail" />}><Outlet /></Suspense>,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'search', element: <Search /> },
+      { path: 'movies', element: <Universe type="movie" /> },
+      { path: 'series', element: <Universe type="serie" /> },
+      { path: 'anime', element: <Universe type="anime" /> },
+      { path: 'trending', element: <Catalog key="trending" list="trending" /> },
+      { path: 'popular', element: <Catalog key="popular" list="popular" /> },
+      { path: 'top-rated', element: <Catalog key="top-rated" list="top-rated" /> },
+      { path: 'releases', element: <Catalog key="releases" list="releases" /> },
+      { path: 'upcoming', element: <Catalog key="upcoming" list="upcoming" /> },
+      { path: 'discover', element: <Discover /> },
+      { path: 'movie/:id', element: <MediaDetails type="movie" /> },
+      { path: 'serie/:id', element: <MediaDetails type="serie" /> },
+      { path: 'anime/:id', element: <MediaDetails type="anime" /> },
+      { path: 'serie/:id/season/:number', element: <SeasonDetails type="serie" /> },
+      { path: 'anime/:id/season/:number', element: <SeasonDetails type="anime" /> },
+      { path: 'about', element: <About /> },
+      { path: 'login', element: <LoginPage /> },
+      { element: <PrivateRoutes />, children: [
+        { path: 'library', element: <Library /> },
+        { path: 'library/movies', element: <Library key="movies" type="movie" /> },
+        { path: 'library/series', element: <Library key="series" type="serie" /> },
+        { path: 'library/anime', element: <Library key="anime" type="anime" /> },
+        { path: 'statistics', element: <Statistics /> },
+        { path: 'account', element: <AccountPage /> },
+        { path: 'admin', element: <AdminPage /> },
+      ] },
+      { path: '*', element: <NotFound /> },
+    ],
+  }],
+}])
 
-    try {
-      const results = await searchMedia(query)
-      setMedias(results)
-      setHasSearched(true)
-    } catch (searchError) {
-      setError(
-        searchError instanceof Error
-          ? searchError.message
-          : 'Une erreur est survenue pendant la recherche.'
-      )
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  return (
-    <main className="app">
-      <h1>Déjà Vu</h1>
-      <SearchBar isLoading={isLoading} onSearch={handleSearch} />
-
-      {error && <p className="app-message app-message-error">{error}</p>}
-      {!error && hasSearched && medias.length === 0 && (
-        <p className="app-message">Aucun résultat trouvé.</p>
-      )}
-      {medias.length > 0 && <MediaGrid medias={medias} />}
-    </main>
-  )
+export default function App() {
+  return <QueryClientProvider client={queryClient}><RouterProvider router={router} /></QueryClientProvider>
 }
-
-export default App

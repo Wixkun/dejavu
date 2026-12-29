@@ -1,20 +1,6 @@
-.media-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    width: 100%;
-    padding: 16px;
-    box-sizing: border-box;
-}
-
-@media (min-width: 640px) {
-    .media-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (min-width: 1024px) {
-    .media-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
+.media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 17px); }
+.catalog-results, .loading-grid { container-type: inline-size; }
+@container (min-width: 470px) { .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 725px) { .media-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 910px) { .media-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@container (min-width: 1160px) { .media-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

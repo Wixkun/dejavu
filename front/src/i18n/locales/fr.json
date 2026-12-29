@@ -1,0 +1,96 @@
+{
+  "nav": {
+    "home": "Accueil", "search": "Rechercher", "discover": "Explorer",
+    "movies": "Films", "series": "Séries", "anime": "Animes", "trending": "Tendances",
+    "popular": "Populaires", "top-rated": "Mieux notés", "releases": "Nouveautés",
+    "upcoming": "Prochaines sorties", "about": "À propos", "menu": "Menu",
+    "main": "Catalogue", "universes": "Univers", "discovery": "Découverte",
+    "information": "Informations", "rankings": "Classements", "language": "Langue", "mobile": "Navigation mobile"
+  },
+  "common": {
+    "skip": "Aller au contenu", "previous": "Précédent", "next": "Suivant", "close": "Fermer",
+    "seeAll": "Voir tout", "tryAgain": "Réessayer", "loading": "Chargement en cours",
+    "empty": "Aucun titre ne correspond à ces critères.", "unknownDate": "Date inconnue",
+    "unknownYear": "Année inconnue", "noImage": "Visuel indisponible", "unrated": "Sans note",
+    "page": "Page {{page}} sur {{total}}", "results_one": "{{value}} résultat", "results_other": "{{value}} résultats",
+    "all": "Tout", "movie": "Film", "serie": "Série", "anime": "Anime",
+    "votes_one": "{{value}} vote", "votes_other": "{{value}} votes", "rating": "Note TMDB",
+    "grid": "Grille", "list": "Liste", "view": "Mode d’affichage", "filters": "Filtres", "reset": "Réinitialiser",
+    "rank": "Rang", "filtered": "Le filtre s’applique à chaque page TMDB. Certaines pages peuvent être vides.",
+    "filteredEmpty": "Aucune œuvre sur cette page. Essaie une autre page ou modifie les filtres.",
+    "pagination": "Pagination", "external": "Ouvrir sur {{site}}", "moreFilters": "Plus de filtres"
+  },
+  "errors": {
+    "generic": "Le catalogue est temporairement indisponible.",
+    "token": "Configure TMDB_TOKEN sur le serveur pour accéder au catalogue.",
+    "auth": "TMDB refuse l’accès. Vérifie le jeton de lecture configuré.",
+    "rate": "TMDB reçoit trop de requêtes. Réessaie dans un instant.",
+    "notFound": "Cette œuvre ou cette saison est introuvable.",
+    "pageTitle": "Page introuvable", "pageText": "Cette adresse ne correspond à aucune page du catalogue.",
+    "backHome": "Revenir à l’accueil"
+  },
+  "home": {
+    "spotlight": "À la une", "heading": "Tendances de la semaine", "spotlightNav": "Sélection à la une",
+    "featured": "Œuvre à la une {{index}}", "featuredCount": "{{current}} / {{total}}",
+    "explore": "Explorer le catalogue", "open": "Découvrir", "popularMovies": "Films populaires",
+    "popularSeries": "Séries populaires", "popularAnime": "Animes du moment",
+    "topMovies": "Films les mieux notés", "topAnime": "Animes les mieux notés",
+    "upcomingMovies": "Prochaines sorties cinéma", "trendingIntro": "Les œuvres qui font parler d’elles cette semaine."
+  },
+  "search": {
+    "label": "Rechercher dans le catalogue", "placeholder": "Films, séries, animes…", "submit": "Rechercher",
+    "clear": "Effacer la recherche", "hint": "Saisis un titre pour retrouver un film, une série ou un anime.",
+    "empty": "Aucune œuvre trouvée. Essaie un autre titre ou une autre catégorie."
+  },
+  "universe": {
+    "movies": "Du grand écran aux films que tu as manqués.",
+    "series": "Des premières diffusions aux séries qui ont marqué la télévision.",
+    "anime": "Les séries d’animation japonaises, de saison en saison.",
+    "genres": "Explorer par genre", "now-playing": "En salle", "on-air": "En cours de diffusion",
+    "airing-today": "Diffusées aujourd’hui", "seasonal": "Animes de saison", "anime-airing": "En cours de diffusion",
+    "winter": "Hiver", "spring": "Printemps", "summer": "Été", "autumn": "Automne",
+    "season": "Saison japonaise", "year": "Année", "seasonLabel": "{{season}} {{year}}"
+  },
+  "catalog": {
+    "day": "Aujourd’hui", "week": "Cette semaine", "window": "Période de tendance", "period": "Période",
+    "days": "{{count}} jours", "releasesIntro": "Films récemment sortis et séries dont la première diffusion est récente.",
+    "upcomingIntro": "Dates connues d’après TMDB. Les calendriers peuvent évoluer.",
+    "animeIntro": "La saison dépend de la date de première diffusion indiquée par TMDB.",
+    "ratingIntro": "Classements par catégorie d’après les notes TMDB.",
+    "rankUnavailable": "Ordre TMDB. Le rang exact n’est pas disponible pour les pages filtrées."
+  },
+  "discover": {
+    "intro": "Combine les filtres pour trouver ta prochaine séance.", "type": "Type de média", "genres": "Genres",
+    "from": "Depuis l’année", "to": "Jusqu’à l’année", "rating": "Note minimale", "votes": "Votes minimum",
+    "language": "Langue originale", "country": "Pays d’origine", "sort": "Trier par",
+    "popularity": "Popularité", "score": "Note décroissante", "newest": "Sorties récentes", "oldest": "Sorties anciennes",
+    "voteCount": "Nombre de votes", "active": "Filtres actifs", "remove": "Retirer le filtre {{name}}",
+    "invalidYears": "L’année de fin doit être supérieure ou égale à l’année de début."
+  },
+  "details": {
+    "synopsis": "Synopsis", "information": "Informations", "cast": "Distribution", "director": "Réalisation",
+    "creators": "Création", "studios": "Production", "countries": "Pays", "language": "Langue originale",
+    "status": "Statut", "runtime": "{{minutes}} min", "trailer": "Bande-annonce", "website": "Site officiel",
+    "recommendations": "Recommandations", "similar": "Œuvres similaires", "collection": "Dans la collection {{name}}",
+    "seasons": "Saisons", "specials": "Hors-série", "seasonNumber": "Saison {{number}}", "episodeNumber": "Épisode {{number}}",
+    "seasonCount_one": "{{count}} saison", "seasonCount_other": "{{count}} saisons",
+    "episodeCount_one": "{{count}} épisode", "episodeCount_other": "{{count}} épisodes",
+    "episodes": "Épisodes", "noEpisodes": "Aucun épisode renseigné par TMDB.", "parent": "Fiche principale",
+    "previousSeason": "Saison précédente", "nextSeason": "Saison suivante",
+    "watchTitle": "Où regarder en France", "watchIncludedSection": "Gratuit ou inclus dans un abonnement",
+    "watchPaidSection": "Achat et location", "watchFree": "Gratuit", "watchAds": "Gratuit avec publicité",
+    "watchSubscription": "Inclus dans l’abonnement", "watchRent": "Location", "watchBuy": "Achat",
+    "watchOffers": "Voir les offres", "watchSource": "Disponibilités fournies par JustWatch",
+    "statuses": {
+      "Rumored": "Rumeur", "Planned": "Prévu", "In Production": "En production", "Post Production": "Postproduction",
+      "Released": "Sorti", "Canceled": "Annulé", "Returning Series": "En cours", "Ended": "Terminée", "Pilot": "Pilote"
+    }
+  },
+  "about": {
+    "intro": "Déjà Vu est un catalogue indépendant pour découvrir et consulter des films, séries et animes.",
+    "source": "Les fiches, affiches, arrière-plans et notes sont fournis via The Movie Database (TMDB).",
+    "independent": "Déjà Vu est un projet indépendant de TMDB.",
+    "classification": "L’univers anime regroupe les séries d’animation d’origine japonaise selon les données TMDB. Les films d’animation restent dans l’univers Films.",
+    "credits": "Données et crédits", "footer": "Données et visuels fournis par TMDB."
+  }
+}

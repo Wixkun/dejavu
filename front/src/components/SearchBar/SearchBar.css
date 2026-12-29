@@ -1,63 +1,13 @@
-.search-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(720px, calc(100% - 32px));
-  margin: 0 auto 24px;
-  text-align: left;
-}
-
-.search-bar-label {
-  color: var(--text-h);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.search-bar-controls {
-  display: flex;
-  gap: 8px;
-}
-
-.search-bar input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text-h);
-  font: inherit;
-}
-
-.search-bar input:focus-visible {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent-border);
-  outline-offset: 1px;
-}
-
-.search-bar button {
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: white;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.search-bar button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.search-bar button:focus-visible {
-  outline: 2px solid var(--accent-border);
-  outline-offset: 2px;
-}
-
-@media (max-width: 520px) {
-  .search-bar-controls {
-    flex-direction: column;
-  }
-}
+.search-bar { display: flex; align-items: center; gap: 4px; min-width: 0; margin-bottom: 11px; padding: 5px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.search-bar:focus-within { border-color: var(--accent-hover); }
+.search-bar input { background: transparent; border: 0; min-width: 0; flex: 1; padding: 4px 0; outline: 0; font-size: .95rem; }
+.search-bar input::placeholder { color: var(--muted); }
+.search-bar input::-webkit-search-cancel-button { display: none; }
+.search-bar .icon-button { border: 0; background: transparent; color: var(--muted); }
+.search-bar .icon-button:hover { color: var(--accent-hover); }
+.search-bar .search-text-submit { display: none; }
+.search-compact { margin: 0; padding-block: 1px; }
+.search-compact input { font-size: .82rem; }
+.search-compact .icon-button { min-height: 40px; width: 40px; }
+@media (min-width: 600px) { .search-bar .search-text-submit { display: inline-flex; } }

@@ -1,45 +1,38 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useRef, type FormEvent } from 'react'
+import { Search, X } from 'lucide-react'
+import { useLocale } from '../../i18n'
 import './SearchBar.css'
 
 interface SearchBarProps {
-  isLoading?: boolean
+  value: string
+  onChange: (value: string) => void
   onSearch: (query: string) => void
+  onClear?: () => void
+  compact?: boolean
 }
 
-function SearchBar({ isLoading = false, onSearch }: SearchBarProps) {
-  const [query, setQuery] = useState('')
+export default function SearchBar({ value, onChange, onSearch, onClear, compact = false }: SearchBarProps) {
+  const { t } = useLocale()
+  const id = useId()
+  const input = useRef<HTMLInputElement>(null)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    const trimmedQuery = query.trim()
-
-    if (trimmedQuery) {
-      onSearch(trimmedQuery)
-    }
+    onSearch(value.trim())
   }
 
   return (
-    <form className="search-bar" role="search" onSubmit={handleSubmit}>
-      <label className="search-bar-label" htmlFor="media-search">
-        Rechercher un film, une série ou un anime
-      </label>
-
-      <div className="search-bar-controls">
-        <input
-          id="media-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Interstellar, Breaking Bad…"
-          autoComplete="off"
-        />
-        <button type="submit" disabled={isLoading || !query.trim()}>
-          {isLoading ? 'Recherche…' : 'Rechercher'}
-        </button>
-      </div>
+    <form className={'search-bar' + (compact ? ' search-compact' : '')} role="search" aria-label={t('search.label')} onSubmit={handleSubmit}>
+      <label className="sr-only" htmlFor={id}>{t('search.label')}</label>
+      <button className="search-submit icon-button" type="submit" aria-label={t('search.submit')}><Search size={19} /></button>
+      <input id={id} ref={input} type="search" value={value} maxLength={200}
+        onChange={event => onChange(event.target.value)} placeholder={t('search.placeholder')} autoComplete="off" />
+      {value && <button className="icon-button" type="button" aria-label={t('search.clear')} onClick={() => {
+        onChange('')
+        onClear?.()
+        input.current?.focus()
+      }}><X size={18} /></button>}
+      {!compact && <button className="button button-primary search-text-submit" type="submit">{t('search.submit')}</button>}
     </form>
   )
 }
-
-export default SearchBar

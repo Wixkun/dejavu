@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { chromium } from 'playwright'
+
+const base = new URL(process.env.DEJAVU_SMOKE_URL ?? 'http://127.0.0.1:4185')
+const username = process.env.DEJAVU_SMOKE_USER
+const password = process.env.DEJAVU_SMOKE_PASSWORD
+if (process.env.DEJAVU_SMOKE !== '1' || base.hostname !== '127.0.0.1' || !username || !password) {
+  throw new Error('Use an isolated local stack and set DEJAVU_SMOKE=1, DEJAVU_SMOKE_USER and DEJAVU_SMOKE_PASSWORD.')
+}
+
+const memberName = 'smoke-' + Date.now().toString(36)
+const memberPassword = 'temporary-test-' + crypto.randomUUID()
+const screenshots = new URL('../node_modules/.phase2-screenshots/', import.meta.url)
+const channel = process.env.DEJAVU_BROWSER_CHANNEL
+const browser = await chromium.launch(channel ? { channel } : {})
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } })
+page.setDefaultTimeout(16000)
+const errors = []
+const leaks = []
+page.on('pageerror', error => errors.push(error.message))
+page.on('request', request => {
+  if (new URL(request.url()).hostname === 'api.themoviedb.org') leaks.push('Unexpected direct TMDB API request')
+})
+page.on('dialog', dialog => dialog.accept())
+const goto = path => page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' })
+const heading = name => page.getByRole('heading', { name, exact: true }).waitFor()
+const tracking = () => page.locator('.tracking-panel')
+const modal = () => page.getByRole('dialog').filter({ has: page.locator('#tracking-title') })
+const checkWidth = async width => {
+  await page.setViewportSize({ width, height: 900 })
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+  assert(!overflow, 'Horizontal overflow at ' + width)
+}
+async function capture(name) {
+  if (process.env.DEJAVU_SMOKE_SCREENSHOTS !== '1') return
+  await mkdir(screenshots, { recursive: true })
+  const { fileURLToPath } = await import('node:url')
+  await page.screenshot({ path: fileURLToPath(new URL(name + '.png', screenshots)), animations: 'disabled' })
+}
+async function signIn(user, secret) {
+  await page.getByLabel('Identifiant', { exact: true }).fill(user)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(secret)
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click()
+  await page.waitForURL(url => url.pathname !== '/login')
+}
+async function signOut() {
+  await goto('/account')
+  await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click()
+  await page.waitForURL(/\/login/)
+}
+
+try {
+  await goto('/library')
+  await page.waitForURL(/\/login.*next=/)
+  await capture('login')
+  await signIn(username, password)
+  await heading('Ma bibliothèque')
+  const sessionCookie = (await page.context().cookies()).find(cookie => cookie.name === 'DEJAVU_SESSION')
+  assert.equal(sessionCookie?.httpOnly, true)
+  assert.equal(sessionCookie?.sameSite, 'Lax')
+
+  await goto('/admin')
+  await heading('Administration')
+  await page.getByLabel('Identifiant', { exact: true }).fill(memberName)
+  await page.getByLabel('Nom affiché', { exact: true }).fill('Browser test member')
+  await page.getByLabel('Mot de passe', { exact: true }).fill(memberPassword)
+  await page.getByRole('button', { name: 'Créer un compte', exact: true }).click()
+  await page.getByText('@' + memberName, { exact: false }).waitFor()
+  await signOut()
+  await goto('/login?next=%2Flibrary')
+  await signIn(memberName, memberPassword)
+  await heading('Ma bibliothèque')
+  console.log('Protected routes, real session cookies, member administration and logout')
+
+  await goto('/movie/157336')
+  await heading('Interstellar')
+  await tracking().getByRole('button', { name: 'Ajouter à ma bibliothèque', exact: true }).click()
+  await modal().getByLabel('Statut personnel').selectOption('COMPLETED')
+  await modal().getByLabel('Ma note', { exact: true }).selectOption('9.5')
+  await modal().getByLabel('Mon avis privé').fill('Avis de test\nDeuxième ligne')
+  await modal().getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await modal().waitFor({ state: 'hidden' })
+  await tracking().getByText('9,5', { exact: true }).first().waitFor()
+  await capture('movie-tracking')
+  assert.equal(await tracking().locator('.score-blocks .score-mark').count(), 3)
+  await goto('/library/movies')
+  const film = page.locator('.library-entry').filter({ hasText: 'Interstellar' })
+  await film.waitFor()
+  await film.getByLabel('Statut personnel').selectOption('WATCHING')
+  await film.locator('.status-WATCHING').waitFor()
+  await film.getByRole('button', { name: 'Modifier le suivi', exact: true }).click()
+  await modal().getByLabel('Mon avis privé').fill('Avis modifié')
+  await modal().getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await film.getByText('Avis modifié', { exact: true }).waitFor()
+  await goto('/top-rated?source=community&type=movie&view=list')
+  await page.locator('.ranked-entry').filter({ hasText: 'Interstellar' }).waitFor()
+  console.log('Film creation, status, half-point score, review and community ranking')
+
+  const remoteSeason = await page.request.get(new URL('/api/v1/catalog/tv/1396/seasons/1?language=fr', base).href)
+  assert.equal(remoteSeason.status(), 200)
+  const { episodes } = await remoteSeason.json()
+  assert(episodes.length > 1)
+  await goto('/serie/1396/season/1')
+  await tracking().getByRole('button', { name: 'Suivre cette saison', exact: true }).click()
+  await modal().getByLabel('Épisodes vus', { exact: true }).fill(String(episodes.length - 1))
+  await modal().getByLabel('Ma note', { exact: true }).selectOption('8.5')
+  await modal().getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await modal().waitFor({ state: 'hidden' })
+  await goto('/library/series?mode=season')
+  const season = page.locator('.season-line').filter({ hasText: 'Breaking Bad' })
+  await season.first().getByRole('button', { name: 'Ajouter un épisode vu' }).click()
+  await season.first().locator('.status-COMPLETED').waitFor()
+  await checkWidth(320)
+  await checkWidth(390)
+  await capture('mobile-season')
+  await checkWidth(1440)
+  await goto('/serie/1396')
+  await tracking().getByRole('button', { name: 'Modifier le suivi', exact: true }).click()
+  await modal().getByLabel('Toutes les saisons diffusées').check()
+  await modal().getByLabel('Mon avis privé').fill('Avis enregistré avec les saisons')
+  await modal().getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await modal().waitFor({ state: 'hidden' })
+  await goto('/library/series')
+  await page.getByText(/5 suivies · 1 terminées/).waitFor()
+  await page.getByText('Avis enregistré avec les saisons', { exact: true }).waitFor()
+  const series = page.locator('.library-entry-main').filter({ hasText: 'Breaking Bad' })
+  await series.getByLabel('Ma note', { exact: true }).selectOption('7.5')
+  await series.locator('.score-myRating').getByText('7,5', { exact: true }).waitFor()
+  await goto('/library/series')
+  await series.locator('.score-myRating').getByText('7,5', { exact: true }).waitFor()
+  await capture('library-series')
+  console.log('Season creation, atomic +1, automatic completion, bulk season add and global series rating')
+
+  await goto('/statistics')
+  await heading('Statistiques')
+  await page.getByText('Répartition des statuts', { exact: true }).waitFor()
+  await checkWidth(320)
+  await checkWidth(375)
+  await checkWidth(768)
+  await checkWidth(1440)
+  await capture('statistics')
+  await page.getByLabel('Langue').selectOption('en')
+  await heading('Statistics')
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await heading('Statistics')
+  await page.getByLabel('Language').selectOption('fr')
+  await heading('Statistiques')
+
+  await goto('/library/movies')
+  await film.getByLabel('Ma note', { exact: true }).selectOption('')
+  await film.locator('.score-myRating').waitFor({ state: 'hidden' })
+  await film.getByRole('button', { name: 'Modifier le suivi', exact: true }).click()
+  await modal().getByRole('button', { name: 'Supprimer de ma bibliothèque', exact: true }).click()
+  await film.waitFor({ state: 'hidden' })
+  await page.getByText('Ta bibliothèque est vide.', { exact: false }).waitFor()
+
+  await goto('/account')
+  const replacement = 'replacement-test-' + crypto.randomUUID()
+  await page.getByLabel('Mot de passe actuel').fill(memberPassword)
+  await page.getByLabel('Nouveau mot de passe').fill(replacement)
+  await page.getByRole('button', { name: 'Changer le mot de passe', exact: true }).click()
+  await page.waitForURL(/\/login/)
+  await signIn(memberName, replacement)
+  await signOut()
+  assert.deepEqual(errors, [])
+  assert.deepEqual(leaks, [])
+  console.log('Statistics, responsive, FR/EN, removed rating and entry, password change, no direct TMDB API calls')
+} catch (error) {
+  await capture('failure').catch(() => undefined)
+  console.log('Browser path at failure:', new URL(page.url()).pathname)
+  throw error
+} finally {
+  await browser.close()
+}
